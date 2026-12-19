@@ -1,0 +1,23 @@
+千问本地聊天  /  Windows 版
+
+界面参考 DeepSeek 的聊天布局。实际模型为阿里千问 Qwen2.5 0.5B，使用电脑 CPU，不需要 API 密钥。它不调用 DeepSeek 模型。小模型适合短问答、简单改写、课程演示，复杂计算和代码请自行验证。
+
+首次启动
+1. 安装 Windows 版 Ollama 并打开它。下载地址 https://ollama.com/download/windows
+2. 需要 Python 3.10 或更高版本。电脑已有 Python 3.11 或 3.12 就可直接使用。无需安装第三方 Python 包。
+3. 将 ZIP 全部解压到新文件夹，保留 app.py、index.html 和 start.bat 的相对位置。不要覆盖证件照项目的 app.py。
+4. 双击 start.bat。首次使用会自动调用 ollama pull qwen2.5:0.5b 下载约 398 MB 的模型，另需安装程序和运行内存。若已下载，会跳过这一步。
+5. 终端提示 CPU 模式已确认后，浏览器访问 http://127.0.0.1:8503/ 。运行期间保留终端。也可以在 TRAE 打开包含这些文件的目录，在 PowerShell 执行 .\start.bat 或 py -3 app.py。
+
+使用和验证
+在输入框输入“请用三句话介绍人工智能”，按 Enter 发送。接着输入“把刚才的内容压缩成一句话”，测试多轮对话。Shift + Enter 换行。
+另开一个 PowerShell 窗口执行 ollama ps，查看 qwen2.5:0.5b 的 PROCESSOR 是否为 100% CPU。它表示模型全部加载到系统内存，并不要求任务管理器的 CPU 使用率达到 100%。
+程序在每次请求中设置 num_gpu=0，并在发送聊天内容前核对本机 /api/ps 中的 size_vram 为 0。模型空闲 15 分钟后可自动卸载，下一次发送时程序会重新检查并加载。
+对话只在当前页面内保留，刷新页面或关闭标签会丢失。单条输入最多 1200 字符，发送时只保留最近几轮能放入长度限制的上下文。聊天服务仅请求本机 Ollama。模型已下载后可断网使用。
+
+常见问题
+• 未找到 Ollama：安装后重新打开 TRAE 或终端，检查 ollama --version。如果服务没有启动，从 Windows 开始菜单打开 Ollama。
+• 模型下载失败：联网后在 PowerShell 运行 ollama pull qwen2.5:0.5b，再启动 start.bat。
+• 无法确认 CPU：关闭其他正在使用同一模型的界面，执行 ollama stop qwen2.5:0.5b，重新运行 start.bat。若仍失败，检查 Ollama 版本和 ollama ps 输出。
+• 8503 端口被占用：检查原聊天服务是否仍在运行，可直接访问 http://127.0.0.1:8503/ 。不要直接双击 index.html。
+• 结束服务：在聊天终端按 Ctrl+C。要立即释放模型内存，可另开终端执行 ollama stop qwen2.5:0.5b。

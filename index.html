@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>千问 · 本地对话</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:flex;font:16px/1.65 "Microsoft YaHei",system-ui,sans-serif;height:100vh;height:100dvh;color:#202638}button,textarea{font:inherit;color:inherit;border:0;background:transparent}button{cursor:pointer;transition:.15s;border-radius:12px}button:hover{background:#eaf0fa}button:disabled{cursor:default;opacity:.55}aside{width:254px;background:#f6f8fc;padding:25px 18px;display:flex;flex-direction:column;gap:14px;border-right:1px solid #edf0f6}svg{vertical-align:middle}#brand{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:bold;color:#2546a2}#new{background:#e4ebff;color:#214fce;font-weight:600;padding:10px}#new:hover{background:#dbe5ff}small{font-size:13px;color:#65728a}#history{overflow:auto;flex:1}.row{display:flex;align-items:center;border-radius:10px;margin:4px 0}.row.on{background:#e8eef9}.row button{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px;font-size:15px}.row button:last-child{flex:0 0 32px;text-align:center;color:#74809a}main{flex:1;min-width:0;display:flex;flex-direction:column}header{display:flex;align-items:center;padding:18px 26px;gap:10px}#state{margin-left:auto;font-size:13px;color:#147451;background:#ecf9f2;padding:4px 12px;border-radius:18px}#state.error{color:#98451b;background:#fff3e5}#menu{font-size:20px}#scroll{flex:1;overflow:auto}.content{width:min(780px,92%);margin:auto}#log{padding:12px 0 30px}.msg{display:flex;margin:24px 0;align-items:flex-start;gap:14px}.msg.user{justify-content:flex-end}.bubble{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;min-width:0}.user .bubble{max-width:85%;padding:10px 18px;background:#ecf2ff;border-radius:18px}.answer{min-width:0;flex:1}.copy{font-size:13px;margin-top:8px;color:#5c6e89;padding:4px 8px}.mark{width:36px;height:36px;flex-shrink:0}.intro{text-align:center;margin:0 0 32px}.intro h1{font-size:clamp(24px,3vw,32px);letter-spacing:.02em;margin:12px 0 0}.intro p{margin:5px 0;color:#65728a}.intro svg{width:64px;height:64px}#dock{padding-bottom:15px}main.empty #scroll{display:none}main.empty #dock{margin:auto auto;transform:translateY(-4vh)}main:not(.empty) .intro,main:not(.empty) #examples{display:none}form{border:1px solid #dbe2ef;border-radius:22px;padding:16px 18px 13px;box-shadow:0 5px 25px #15295c0b}form:focus-within{border-color:#93adff}textarea{width:100%;display:block;resize:none;outline:0;line-height:1.6;padding:2px 0;max-height:180px;min-height:61px}#tools{display:flex;align-items:center;justify-content:space-between;gap:8px}#send{background:#315fea;color:white;border-radius:50%;width:40px;height:40px;font-size:26px;line-height:1}#examples{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0}#examples button{border:1px solid #e4e9f2;color:#445578;padding:7px 14px;font-size:14px;border-radius:26px}footer{text-align:center;font-size:12px;margin-top:10px;color:#65728a}#notice{font-size:14px;color:#9c4125;text-align:center}#notice:not(:empty){margin:10px 0}aside.hide{display:none}
+@media(max-width:760px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:5;box-shadow:0 0 0 100vw #13223c40}aside.show{display:flex}header{padding:13px;font-size:14px}#state{font-size:12px}#examples{gap:6px}#tools small{font-size:12px}main.empty #dock{transform:none}main.empty{overflow:auto}.intro{margin-bottom:20px}.intro p{font-size:14px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 48 48"><path fill="#315fea" d="M24 2C11 2 2 11 2 23c0 7 4 14 10 18l-1 5 11-3h2c13 0 22-8 22-20S37 2 24 2Z"/><path d="M13 24h5l4-10 5 19 4-9h5" fill="none" stroke="white" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></symbol></svg>
+<aside><div id="brand"><svg class="mark"><use href="#logo"/></svg>本地对话</div><button id="new">＋ 新建对话</button><small>本次会话</small><div id="history"></div><small>对话仅保留在当前页面。<br>刷新或关闭页面会清空记录。</small></aside>
+<main class="empty"><header><button id="menu" aria-label="切换侧栏">☰</button><b>Qwen2.5 0.5B</b><button id="state" title="点击重新检查">检查中…</button></header>
+<section id="scroll"><div id="log" class="content" aria-live="polite"></div></section>
+<div class="content" id="dock"><div class="intro"><svg class="mark"><use href="#logo"/></svg><h1>你好，今天想聊什么？</h1><p>我是千问，正在你的电脑上运行。</p></div>
+<div id="notice" role="alert"></div>
+<form><textarea maxlength="1200" placeholder="给千问发送消息" aria-label="输入问题" rows="2"></textarea><div id="tools"><small>Enter 发送，Shift + Enter 换行</small><button id="send" type="submit" aria-label="发送" disabled>↑</button></div></form>
+<div id="examples"><button>解释图像分割</button><button>写一段 Python</button><button>帮我润色</button></div>
+<footer>小模型可能出错，请核对重要信息。</footer></div></main>
+<script>
+const $=s=>document.querySelector(s), main=$('main'), box=$('textarea'), pane=$('#scroll'), side=$('aside'), send=$('#send');
+let list=[[]], active=list[0], busy=false, ready=false;
+function el(tag,cls,text){const node=document.createElement(tag);node.className=cls;node.textContent=text||'';return node}
+function controls(){
+ send.disabled=busy||!ready||!box.value.trim();box.disabled=busy;
+ $('#new').disabled=busy;$('#state').disabled=busy;
+ document.querySelectorAll('#history button, #examples button').forEach(b=>b.disabled=busy)
+}
+function status(ok){ready=ok;$('#state').textContent=ok?'● CPU 已就绪':'点击重试';$('#state').className=ok?'':'error';controls()}
+function post(path,body){return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+async function check(){busy=true;controls();$('#notice').textContent='';$('#state').textContent='检查中…';
+ try{const r=await post('/ready',{});const d=await r.json();if(!d.done)throw Error(d.error);status(true)}
+ catch(e){status(false);$('#notice').textContent=e.message}
+ finally{busy=false;controls();box.focus()}}
+function historyList(){
+ $('#history').replaceChildren();
+ list.forEach(c=>{const row=el('div','row'+(c===active?' on':'')),b=el('button','',c[0]?.content||'新对话'),del=el('button','','×');
+ b.onclick=()=>select(c);del.title='删除对话';del.onclick=()=>{if(c.length&&!confirm('删除这段对话？'))return;list.splice(list.indexOf(c),1);if(!list.length)list.push([]);select(c===active?list[0]:active)};
+ row.append(b,del);$('#history').append(row)});controls()
+}
+function message(m){
+ const row=el('div','msg '+m.role),b=el('div','bubble',m.content);
+ if(m.role==='assistant'){const icon=$('.intro svg').cloneNode(true),a=el('div','answer'),copy=el('button','copy','复制回答');
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(b.textContent);copy.textContent='已复制'}catch{copy.textContent='请选中文字复制'}};
+ a.append(b,copy);row.append(icon,a)}else row.append(b);
+ $('#log').append(row);return b
+}
+function select(c){active=c;main.classList.toggle('empty',!active.length);$('#log').replaceChildren();active.forEach(message);historyList();pane.scrollTop=pane.scrollHeight;box.value='';resize();side.classList.remove('show');box.focus()}
+$('#menu').onclick=()=>side.classList.toggle(innerWidth<=760?'show':'hide');
+main.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu'))side.classList.remove('show')});
+$('#new').onclick=()=>{if(!list[0].length)select(list[0]);else{list.unshift([]);select(list[0])}};
+function resize(){box.style.height='auto';box.style.height=Math.min(box.scrollHeight,180)+'px';controls()}
+box.oninput=resize;box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!send.disabled)$('form').requestSubmit()}};
+$('#state').onclick=check;
+document.querySelectorAll('#examples button').forEach((b,i)=>b.onclick=()=>{box.value=['用通俗的中文解释什么是图像分割，举一个证件照换底的例子。','请用 Python 写一个计算列表平均值的函数，处理空列表。','请把下面这段话改得自然简洁：'][i];resize();box.focus()});
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(send.disabled)return;const question=box.value.trim();busy=true;$('#notice').textContent='';active.push({role:'user',content:question});
+ select(active);let response='',done=false,partial=message({role:'assistant',content:'正在思考…'});pane.scrollTop=pane.scrollHeight;
+ try{
+  const r=await post('/chat',{messages:active.slice(-9)});if(!r.ok)throw Error('请求失败，请重试。');
+  const reader=r.body.getReader(),dec=new TextDecoder();let cache='';
+  while(!done){let v=await reader.read();if(v.done)break;cache+=dec.decode(v.value,{stream:true});const lines=cache.split('\n');cache=lines.pop();
+   for(let line of lines){if(!line)continue;let d=JSON.parse(line);if(d.error)throw Error(d.error);
+    if(d.text){const bottom=pane.scrollHeight-pane.scrollTop-pane.clientHeight<100;response+=d.text;partial.textContent=response;if(bottom)pane.scrollTop=pane.scrollHeight}
+    if(d.done){done=true;if(d.limit)$('#notice').textContent='已达到单次回复长度上限，可发送“继续”。'}
+   }
+  }
+  if(!done||!response.trim())throw Error('未收到完整回复，请重试。');
+  active.push({role:'assistant',content:response})
+ }catch(err){active.pop();select(active);box.value=question;resize();status(false);$('#notice').textContent=err.message}
+ finally{busy=false;controls();box.focus()}
+};
+select(active);check()
+</script></body></html>
