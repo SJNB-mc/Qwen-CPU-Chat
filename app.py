@@ -1,4 +1,5 @@
 """Local chat UI. Python 3.10+ standard library only."""
+import atexit
 import json
 import os
 from pathlib import Path
@@ -33,6 +34,8 @@ def request(path, data=None, timeout=180):
         except Exception:
             detail = str(e)
         raise RuntimeError("Ollama 返回错误：" + str(detail)) from e
+    except TimeoutError as e:
+        raise RuntimeError("本地推理超时，请检查内存或稍后重试。") from e
     except OSError as e:
         raise RuntimeError("无法连接本机 Ollama。请打开 Ollama，再重新运行 start.bat。") from e
 
@@ -43,7 +46,17 @@ def read(path, data=None, timeout=180):
 def find_model(data):
     return next((m for m in data.get("models", []) if MODEL in (m.get("name"),m.get("model"))), None)
 
-def ensure_ollama():
+def stop_owned_server(proc):
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+
+
+def ensure_ollama(allow_download=True):
     env = dict(os.environ, OLLAMA_HOST="127.0.0.1:11434")
     exe = shutil.which("ollama")
     if not exe:
@@ -54,9 +67,10 @@ def ensure_ollama():
         tags = read("/api/tags", timeout=3)
     except RuntimeError:
         if not exe:
-            raise RuntimeError("请先安装并打开 Ollama：https://ollama.com/download/windows")
+            raise RuntimeError("请先安装并打开 Ollama：https://ollama.com/download")
         print("启动本机 Ollama 服务……")
         proc = subprocess.Popen([exe, "serve"], env=env)
+        atexit.register(stop_owned_server,proc)
         for _ in range(30):
             time.sleep(0.5)
             try:
@@ -70,8 +84,12 @@ def ensure_ollama():
         if proc.poll() is not None:
             tags = read("/api/tags", timeout=3)
     if find_model(tags) is None:
+        if not allow_download:
+            raise RuntimeError("本机未安装千问模型，请先运行 python run.py setup。")
         print("首次使用，正在下载千问 0.5B 模型，约 398 MB……",flush=True)
-        if not exe or subprocess.call([exe,"pull",MODEL],env=env):
+        if not exe:
+            read("/api/pull",{"model":MODEL,"stream":False},timeout=1800)
+        elif subprocess.call([exe,"pull",MODEL],env=env):
             raise RuntimeError("请在 PowerShell 执行 ollama pull qwen2.5:0.5b 后重试。")
 
 def check_cpu():
@@ -167,14 +185,15 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             self.emit(error=str(e))
 
-def main():
+def main(open_browser=True):
     try:
         with ThreadingHTTPServer(("127.0.0.1",PORT),Handler) as server:
             ensure_ollama()
             print("正在加载模型并核实 CPU 模式……",flush=True)
             preload()
-            print("CPU 模式已确认。浏览器打开 "+HOME+" ，按 Ctrl+C 关闭聊天页面服务。",flush=True)
-            threading.Timer(0.5,webbrowser.open,args=[HOME]).start()
+            print("CPU 模式已确认。访问 "+HOME+" ，按 Ctrl+C 关闭聊天页面服务。",flush=True)
+            if open_browser:
+                threading.Timer(0.5,webbrowser.open,args=[HOME]).start()
             server.serve_forever()
     except KeyboardInterrupt:
         return
@@ -184,4 +203,4 @@ def main():
         sys.exit(str(e))
 
 if __name__=="__main__":
-    main()
+    main(open_browser="--no-browser" not in sys.argv)
